@@ -59,3 +59,49 @@ body {
     opacity: 1;
     border: 2px solid var(--primary-color);
 }
+
+#imagemPrincipal {
+    transition: opacity 0.2s ease;
+}
+
+/* Contorno visível ao navegar pelo teclado */
+.miniatura:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
+    opacity: 1;
+}
+
+/* Página Sobre */
+.linha-do-tempo {
+    border-left: 3px solid var(--primary-color);
+    padding-left: 1.5rem;
+    list-style: none;
+}
+
+.linha-do-tempo li {
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+.linha-do-tempo li::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.5rem - 9px);
+    top: 0.35rem;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    border: 3px solid #f8f9fa;
+}
+
+.ano {
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #imagemPrincipal, .card, .miniatura {
+        transition: none;
+    }
+}
