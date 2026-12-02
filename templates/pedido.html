@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% from 'macros.html' import render_campo, render_erros_csrf %}
+
+{% block title %}Meus Pedidos - Aura Audio{% endblock %}
+
+{% block content %}
+
+<main class="container my-5 flex-grow-1">
+
+    <h1 class="text-center mb-2">
+        Acompanhe seu pedido
+    </h1>
+
+    <p class="text-center text-muted mb-5">
+        Informe o código recebido na confirmação da compra
+        para consultar seu pedido.
+    </p>
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <!-- Formulário de consulta -->
+
+            <div class="card shadow border-0 mb-4">
+
+                <div class="card-body p-4">
+
+                    <form method="POST"
+                          action="{{ url_for('consultar_pedido') }}"
+                          novalidate>
+
+                        {{ form.hidden_tag() }}
+
+                        {{ render_erros_csrf(form) }}
+
+                        <div class="mb-3">
+
+                            {{ render_campo(
+                                form.codigo,
+                                placeholder='Digite o código do seu pedido',
+                                autocomplete='off'
+                            ) }}
+
+                            <div class="form-text">
+
+                                O código possui 36 caracteres
+                                e foi disponibilizado na confirmação
+                                da compra.
+
+                            </div>
+
+                        </div>
+
+                        {{ form.submit(
+                            class_='btn btn-dark btn-lg w-100'
+                        ) }}
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Resultado da consulta -->
+
+            {% if pedido %}
+
+                <div class="card shadow border-0">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center flex-wrap gap-2 mb-4">
+
+                            <h2 class="h4 mb-0">
+                                Detalhes do pedido
+                            </h2>
+
+                            <span class="badge bg-success fs-6">
+                                {{ pedido.status }}
+                            </span>
+
+                        </div>
+
+                        <!-- Código do pedido -->
+
+                        <div class="bg-light rounded p-3 mb-4">
+
+                            <strong>Código do pedido:</strong>
+
+                            <code class="d-block text-dark text-break user-select-all">
+
+                                {{ pedido.codigo }}
+
+                            </code>
+
+                        </div>
+
+                        <!-- Informações do produto -->
+
+                        <div class="row align-items-center g-3 mb-4">
+
+                            <div class="col-sm-4">
+
+                                <img src="{{ url_for('static', filename=pedido.produto.imagem) }}"
+                                     alt="{{ pedido.produto.nome }}"
+                                     class="img-fluid rounded">
+
+                            </div>
+
+                            <div class="col-sm-8">
+
+                                <h3 class="h5">
+                                    {{ pedido.produto.nome }}
+                                </h3>
+
+                                <p class="text-muted mb-0">
+
+                                    {{ pedido.produto.descricao }}
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Resumo -->
+
+                        <div class="table-responsive">
+
+                            <table class="table align-middle">
+
+                                <tbody>
+
+                                    <tr>
+
+                                        <th scope="row">Data do pedido (UTC)</th>
+
+                                        <td class="text-end">
+
+                                            {{ pedido.data_pedido.strftime('%d/%m/%Y às %H:%M') }}
+
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                        <th scope="row">Produto</th>
+
+                                        <td class="text-end">
+
+                                            {{ pedido.produto.nome }}
+
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                        <th scope="row">Cor</th>
+
+                                        <td class="text-end">
+
+                                            {% if pedido.cor == 'preto' %}
+
+                                                Preto Absoluto
+
+                                            {% elif pedido.cor == 'prata' %}
+
+                                                Prata Lunar
+
+                                            {% elif pedido.cor == 'madeira' %}
+
+                                                Madeira de Nogueira
+
+                                            {% else %}
+
+                                                {{ pedido.cor }}
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                        <th scope="row">Quantidade</th>
+
+                                        <td class="text-end">1</td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                        <th scope="row">Entrega</th>
+
+                                        <td class="text-end">
+
+                                            {{ pedido.entrega | upper }}
+
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+
+                                        <th scope="row">Valor total</th>
+
+                                        <td class="text-end fw-bold fs-5">
+
+                                            {{ pedido.valor_total | moeda }}
+
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div class="alert alert-light border small mb-0">
+
+                            Este pedido foi realizado em uma
+                            simulação acadêmica. Não haverá cobrança
+                            ou envio de produtos.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            <!-- Suporte -->
+
+            <div class="text-center mt-4">
+
+                <p class="text-muted">
+
+                    Precisa de ajuda com seu pedido?
+
+                </p>
+
+                <a href="{{ url_for('contato') }}"
+                   class="btn btn-outline-dark">
+
+                    Fale conosco
+
+                </a>
+
+                <a href="{{ url_for('index') }}"
+                   class="btn btn-outline-secondary">
+
+                    Voltar para Home
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}

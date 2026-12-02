@@ -1,0 +1,46 @@
+{% macro render_erros(campo) %}
+
+    {% for erro in campo.errors %}
+
+        <div class="invalid-feedback d-block">
+            {{ erro }}
+        </div>
+
+    {% endfor %}
+
+{% endmacro %}
+
+
+{% macro render_campo(campo, classe='form-control') %}
+
+    {{ campo.label(class_='form-label') }}
+
+    {% if campo.errors %}
+
+        {{ campo(class_=classe ~ ' is-invalid', **kwargs) }}
+
+    {% else %}
+
+        {{ campo(class_=classe, **kwargs) }}
+
+    {% endif %}
+
+    {{ render_erros(campo) }}
+
+{% endmacro %}
+
+
+{% macro render_erros_csrf(form) %}
+
+    {% if form.csrf_token is defined and form.csrf_token.errors %}
+
+        <div class="alert alert-danger" role="alert">
+
+            Não foi possível validar o formulário.
+            Atualize a página e tente novamente.
+
+        </div>
+
+    {% endif %}
+
+{% endmacro %}

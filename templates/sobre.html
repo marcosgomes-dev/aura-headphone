@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Sobre - Aura Audio{% endblock %}
+
+{% block content %}
+
+<main class="flex-grow-1">
+    <section class="container my-5">
+        <div class="row align-items-center g-4 gy-5">
+            <div class="col-lg-6">
+                <h1 class="display-5 fw-bold mb-3">Sobre a Aura Audio</h1>
+
+              <p class="lead">Fazemos fones sem fio para quem não abre mão da qualidade de som, esteja no escritório, na pista de corrida ou no estúdio.</p>
+
+                <p>A Aura começou em 2019, numa garagem, com três amigos que trabalhavam com gravação de áudio e não encontravam um fone sem fio que soasse tão bem quanto os de cabo que usavam no estúdio. O primeiro protótipo levou dois anos para ficar pronto. Hoje são três modelos, cada um pensado para um jeito diferente de ouvir.</p>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <img src="{{ url_for('static', filename='img/studio_3.jpg') }}"
+                     class="img-fluid rounded shadow"
+                     alt="Fone Aura Studio sobre uma mesa de som de estúdio">
+
+            </div>
+
+        </div>
+    </section>
+
+    <section class="bg-white border-top border-bottom py-5">
+
+        <div class="container">
+            <div class="row g-4 gy-5">
+
+                <div class="col-lg-5">
+
+                    <h2 class="mb-4">Nossa trajetória</h2>
+
+                    <ul class="linha-do-tempo mb-0">
+
+                        <li>
+                            <span class="ano">2019</span>
+                            <p class="mb-0">Fundação da marca e início dos testes com drivers próprios.</p>
+                        </li>
+
+                        <li>
+                            <span class="ano">2021</span>
+                            <p class="mb-0">Primeiro protótipo sem fio aprovado em testes cegos com engenheiros de som.</p>
+                        </li>
+
+                        <li>
+                            <span class="ano">2023</span>
+                            <p class="mb-0">Lançamento do Aura Pro, com cancelamento de ruído ativo e 40 horas de bateria.</p>
+                        </li>
+
+                        <li>
+                            <span class="ano">2024</span>
+                            <p class="mb-0">Chega o Aura Sport, resistente à água e feito para quem treina.</p>
+                        </li>
+
+                        <li class="pb-0">
+                            <span class="ano">2025</span>
+                            <p class="mb-0">Lançamento do Aura Studio, nosso modelo para profissionais de áudio.</p>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <div class="col-lg-7">
+
+                    <h2 class="mb-4">O que nos move</h2>
+
+                    <h3 class="h5">Missão</h3>
+
+                    <p>Levar som com qualidade de estúdio para o dia a dia, sem fios e sem complicação.</p>
+
+                    <h3 class="h5">Visão</h3>
+
+                    <p>Ser a marca de fones brasileira mais lembrada por quem trabalha e vive com música.</p>
+
+                    <h3 class="h5">Valores</h3>
+
+                    <p class="mb-0">Ouvir o cliente antes de desenhar um produto, usar materiais duráveis e de origem responsável, e oferecer peças de reposição para que um fone Aura dure anos, não meses.</p>
+
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <section class="container my-5">
+
+        <h2 class="mb-2">Nossas tecnologias</h2>
+
+        <p class="text-muted mb-4">Escolha uma tecnologia para ver como ela funciona.</p>
+
+        <ul class="nav nav-tabs" id="abasTecnologias" role="tablist">
+
+            <li class="nav-item" role="presentation">
+
+                <button class="nav-link active"
+                        id="aba-anc"
+                        data-bs-toggle="tab"
+                        data-bs-target="#painel-anc"
+                        type="button"
+                        role="tab"
+                        aria-controls="painel-anc"
+                        aria-selected="true">
+                    Cancelamento de ruído
+                </button>
+
+            </li>
+
+            <li class="nav-item" role="presentation">
+
+                <button class="nav-link"
+                        id="aba-bluetooth"
+                        data-bs-toggle="tab"
+                        data-bs-target="#painel-bluetooth"
+                        type="button"
+                        role="tab"
+                        aria-controls="painel-bluetooth"
+                        aria-selected="false">
+                    Bluetooth 5.3
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link"
+                        id="aba-drivers"
+                        data-bs-toggle="tab"
+                        data-bs-target="#painel-drivers"
+                        type="button"
+                        role="tab"
+                        aria-controls="painel-drivers"
+                        aria-selected="false">
+                    Drivers de 50 mm
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link"
+                        id="aba-ipx7"
+                        data-bs-toggle="tab"
+                        data-bs-target="#painel-ipx7"
+                        type="button"
+                        role="tab"
+                        aria-controls="painel-ipx7"
+                        aria-selected="false">
+                    Proteção IPX7
+                </button>
+            </li>
+        </ul>
+        <div class="tab-content bg-white border border-top-0 rounded-bottom p-4"
+             id="conteudoTecnologias">
+
+            <div class="tab-pane fade show active"
+                 id="painel-anc"
+                 role="tabpanel"
+                 aria-labelledby="aba-anc"
+                 tabindex="0">
+                <p>Microfones nas conchas captam o ruído do ambiente, e o fone gera uma onda sonora inversa que o anula antes de chegar ao seu ouvido. O efeito é maior em sons constantes, como motor de ônibus, avião ou ar-condicionado.</p>
+                <p class="mb-0">
+                    <strong>Presente em:</strong>
+                    <a href="{{ url_for('aura_pro') }}">Aura Pro</a>
+                </p>
+            </div>
+
+            <div class="tab-pane fade"
+                 id="painel-bluetooth"
+                 role="tabpanel"
+                 aria-labelledby="aba-bluetooth"
+                 tabindex="0">
+                <p>A versão 5.3 do Bluetooth mantém a conexão estável a até 10 metros, consome menos bateria e permite alternar entre celular e computador sem precisar parear de novo.</p>
+                <p class="mb-0">
+                    <strong>Presente em:</strong>
+                    <a href="{{ url_for('aura_pro') }}">Aura Pro</a>,
+                    <a href="{{ url_for('aura_sport') }}">Aura Sport</a> e
+                    <a href="{{ url_for('aura_studio') }}">Aura Studio</a>
+                    (modo sem fio)
+                </p>
+            </div>
+            <div class="tab-pane fade"
+                 id="painel-drivers"
+                 role="tabpanel"
+                 aria-labelledby="aba-drivers"
+                 tabindex="0">
+                <p>O driver é o pequeno alto-falante dentro da concha. Com 50 mm de diâmetro e afinação "flat", ele reproduz graves, médios e agudos no mesmo volume, sem realçar nenhuma faixa: você ouve a música como ela foi mixada.</p>
+                <p class="mb-0">
+                    <strong>Presente em:</strong>
+                    <a href="{{ url_for('aura_studio') }}">Aura Studio</a>
+                </p>
+            </div>
+            <div class="tab-pane fade"
+                 id="painel-ipx7"
+                 role="tabpanel"
+                 aria-labelledby="aba-ipx7"
+                 tabindex="0">
+                <p>A certificação IPX7 garante que o fone resiste a até 30 minutos submerso a 1 metro de profundidade. Na prática, suor, chuva e lavagem rápida em água corrente não são problema.</p>
+                <p class="mb-0">
+                    <strong>Presente em:</strong>
+                    <a href="{{ url_for('aura_sport') }}">Aura Sport</a>
+                </p>
+            </div>
+        </div>
+    </section>
+    <section class="container mb-5">
+        <div class="bg-dark text-white rounded p-4 p-md-5 d-md-flex justify-content-between align-items-center">
+            <div class="mb-3 mb-md-0">
+                <h2 class="h4 mb-1">Ficou com alguma dúvida?</h2>
+                <p class="mb-0 text-white-50">Nossa equipe responde em até 2 dias úteis.</p>
+            </div>
+            <a href="{{ url_for('contato') }}"
+               class="btn btn-light btn-lg">
+                Fale conosco
+            </a>
+        </div>
+    </section>
+</main>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

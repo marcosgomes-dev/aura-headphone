@@ -1,30 +1,35 @@
-
 document.addEventListener('DOMContentLoaded', () => {
     configurarGaleria();
     configurarCompra();
     configurarContato();
 });
 
-/* ---------- Galeria de imagens (páginas de produto) ---------- */
+/* ---------- Galeria de imagens ---------- */
 
 function configurarGaleria() {
     const miniaturas = document.querySelectorAll('.miniatura');
 
     miniaturas.forEach((miniatura) => {
-        
-        miniatura.addEventListener('click', () => trocarImagem(miniatura));
-        
+
+        miniatura.addEventListener('click', () => {
+            trocarImagem(miniatura);
+        });
+
         miniatura.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 trocarImagem(miniatura);
             }
         });
+
     });
 }
 
 function trocarImagem(elemento) {
     const imagemPrincipal = document.getElementById('imagemPrincipal');
+
+    if (!imagemPrincipal) return;
+
     imagemPrincipal.style.opacity = 0.6;
 
     setTimeout(() => {
@@ -32,8 +37,11 @@ function trocarImagem(elemento) {
         imagemPrincipal.alt = elemento.alt;
         imagemPrincipal.style.opacity = 1;
     }, 150);
-    
-    document.querySelectorAll('.miniatura').forEach((m) => m.classList.remove('active'));
+
+    document.querySelectorAll('.miniatura').forEach((m) => {
+        m.classList.remove('active');
+    });
+
     elemento.classList.add('active');
 }
 
@@ -41,56 +49,81 @@ function trocarImagem(elemento) {
 
 function configurarCompra() {
     const formulario = document.getElementById('formCompra');
+
     if (!formulario) return;
 
     const selecaoModelo = document.getElementById('modeloFone');
     const selecaoCor = document.getElementById('cor');
-    const mensagem = document.getElementById('mensagemSucesso');
-    
-    const modeloParametro = new URLSearchParams(window.location.search).get('modelo');
-    const modeloValido = [...selecaoModelo.options].some((op) => op.value === modeloParametro);
-    if (modeloParametro && modeloValido) {
+
+    // Identifica o modelo recebido pela URL
+    const modeloParametro = new URLSearchParams(
+        window.location.search
+    ).get('modelo');
+
+    const modeloValido = [...selecaoModelo.options].some(
+        (opcao) => opcao.value === modeloParametro
+    );
+
+    // Seleciona o modelo apenas quando não existe seleção anterior
+    if (!selecaoModelo.value && modeloParametro && modeloValido) {
         selecaoModelo.value = modeloParametro;
     }
-    
+
+    // Atualiza as cores disponíveis para cada modelo
     function atualizarCores() {
         const modelo = selecaoModelo.value;
         let primeiraDisponivel = null;
 
         [...selecaoCor.options].forEach((opcao) => {
-            const disponivel = !modelo || opcao.dataset.modelos.split(' ').includes(modelo);
+
+            const modelosPermitidos = (
+                opcao.dataset.modelos || ''
+            ).split(' ');
+
+            const disponivel = !modelo ||
+                modelosPermitidos.includes(modelo);
+
             opcao.disabled = !disponivel;
             opcao.hidden = !disponivel;
-            if (disponivel && !primeiraDisponivel) primeiraDisponivel = opcao;
+
+            if (disponivel && !primeiraDisponivel) {
+                primeiraDisponivel = opcao;
+            }
+
         });
-        
-        if (selecaoCor.selectedOptions[0].disabled && primeiraDisponivel) {
+
+        const corSelecionada = selecaoCor.selectedOptions[0];
+
+        if ((!corSelecionada || corSelecionada.disabled)
+            && primeiraDisponivel) {
+
             selecaoCor.value = primeiraDisponivel.value;
         }
     }
 
     selecaoModelo.addEventListener('change', atualizarCores);
+
     atualizarCores();
 
+    // Validação inicial do formulário
     formulario.addEventListener('submit', (e) => {
-        e.preventDefault(); 
-        
+
         if (!formulario.checkValidity()) {
+
+            e.preventDefault();
+
             formulario.classList.add('was-validated');
+
+            const campoInvalido = formulario.querySelector(':invalid');
+
+            if (campoInvalido) {
+                campoInvalido.focus();
+            }
+
             return;
         }
 
-        const nomeModelo = selecaoModelo.selectedOptions[0].text;
-        const nomeCor = selecaoCor.selectedOptions[0].text;
-        mensagem.textContent = `Pedido do ${nomeModelo} (${nomeCor}) realizado! Enviamos a confirmação para ${document.getElementById('email').value}.`;
-        mensagem.classList.remove('d-none');
-        
-        formulario.reset();
-        formulario.classList.remove('was-validated');
-        if (modeloParametro && modeloValido) selecaoModelo.value = modeloParametro;
-        atualizarCores();
-        
-        setTimeout(() => mensagem.classList.add('d-none'), 6000);
+        // Se os dados forem válidos, permite o envio ao Flask
     });
 }
 
@@ -98,37 +131,50 @@ function configurarCompra() {
 
 function configurarContato() {
     const formulario = document.getElementById('formContato');
+
     if (!formulario) return;
 
     const campoMensagem = document.getElementById('mensagemContato');
     const contador = document.getElementById('contadorCaracteres');
-    const limite = Number(campoMensagem.getAttribute('maxlength'));
-    const aviso = document.getElementById('avisoContato');
-    
+
+    const limite = Number(
+        campoMensagem.getAttribute('maxlength')
+    );
+
+    // Atualiza o contador de caracteres
     function atualizarContador() {
         const restantes = limite - campoMensagem.value.length;
+
         contador.textContent = `${restantes} caracteres restantes`;
-        contador.classList.toggle('text-danger', restantes < 50);
+
+        contador.classList.toggle(
+            'text-danger',
+            restantes < 50
+        );
     }
+
     campoMensagem.addEventListener('input', atualizarContador);
+
     atualizarContador();
 
+    // Validação inicial do formulário
     formulario.addEventListener('submit', (e) => {
-        e.preventDefault();
 
         if (!formulario.checkValidity()) {
+
+            e.preventDefault();
+
             formulario.classList.add('was-validated');
-            
-            formulario.querySelector(':invalid').focus();
+
+            const campoInvalido = formulario.querySelector(':invalid');
+
+            if (campoInvalido) {
+                campoInvalido.focus();
+            }
+
             return;
         }
 
-        const nome = document.getElementById('nomeContato').value.trim().split(' ')[0];
-        aviso.textContent = `Obrigado, ${nome}! Recebemos sua mensagem e respondemos em até 2 dias úteis.`;
-        aviso.classList.remove('d-none');
-
-        formulario.reset();
-        formulario.classList.remove('was-validated');
-        atualizarContador();
+        // Se os dados forem válidos, permite o envio ao Flask
     });
 }

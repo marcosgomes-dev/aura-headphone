@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ produto.nome }} - Aura Audio{% endblock %}
+
+{% block content %}
+
+<div class="container my-5 flex-grow-1">
+
+    <h2 class="text-center mb-5">
+        {{ produto.nome }}
+    </h2>
+
+    <div class="row align-items-center">
+
+        <div class="col-md-6 mb-4">
+
+            <div class="product-gallery">
+
+                <img id="imagemPrincipal"
+                     src="{{ url_for('static', filename=produto.imagem) }}"
+                     class="img-fluid rounded shadow w-100 mb-3"
+                     alt="{{ produto.nome }} em destaque">
+
+                <div class="row">
+
+                    <div class="col-4">
+
+                        <img src="{{ url_for('static', filename=produto.imagem) }}"
+                             class="img-fluid rounded miniatura active"
+                             tabindex="0"
+                             role="button"
+                             alt="Aura Pro visto de lado">
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <img src="{{ url_for('static', filename='img/feature.jpg') }}"
+                             class="img-fluid rounded miniatura"
+                             tabindex="0"
+                             role="button"
+                             alt="Detalhe das almofadas do Aura Pro">
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <img src="{{ url_for('static', filename='img/lifestyle.jpg') }}"
+                             class="img-fluid rounded miniatura"
+                             tabindex="0"
+                             role="button"
+                             alt="Aura Pro sobre uma mesa de trabalho">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <!-- Descrição dinâmica -->
+
+            <p class="lead">
+                {{ produto.descricao }}
+            </p>
+
+            <!-- Características do produto -->
+
+            <h3 class="h4">Muito Confortável</h3>
+
+            <p>
+                As almofadas usam espuma de memória para se adaptar
+                ao formato da sua orelha, garantindo um encaixe bom
+                para o dia a dia.
+            </p>
+
+            <h3 class="h4">Fácil de Usar</h3>
+
+            <p>
+                Controles por toque na concha direita. Pause a música,
+                pule de faixa e atenda ligações com toques rápidos.
+            </p>
+
+            <!-- Especificações técnicas -->
+
+            <table class="table table-striped mt-4">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>Especificação</th>
+                        <th>Detalhe</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Conectividade</td>
+                        <td>Bluetooth 5.3</td>
+                    </tr>
+
+                    <tr>
+                        <td>Autonomia</td>
+                        <td>Até 40 horas</td>
+                    </tr>
+
+                    <tr>
+                        <td>Isolamento</td>
+                        <td>Cancelamento de Ruído Ativo (ANC)</td>
+                    </tr>
+
+                    <tr>
+
+                        <td>Cores disponíveis</td>
+
+                        <td>
+
+                            {% for cor in produto.listar_cores() %}
+
+                                {% if cor == 'preto' %}
+                                    Preto Absoluto
+                                {% elif cor == 'prata' %}
+                                    Prata Lunar
+                                {% elif cor == 'madeira' %}
+                                    Madeira de Nogueira
+                                {% else %}
+                                    {{ cor | capitalize }}
+                                {% endif %}
+
+                                {% if not loop.last %}, {% endif %}
+
+                            {% endfor %}
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <!-- Preço e disponibilidade -->
+
+            <div class="border rounded p-3 mt-4">
+
+                <p class="text-muted mb-1">
+                    Preço
+                </p>
+
+                <h3 class="display-6 fw-bold mb-3">
+                    {{ produto.preco | moeda }}
+                </h3>
+
+                {% if produto.estoque > 0 %}
+
+                    <p class="text-success fw-semibold mb-1">
+                        Produto em estoque
+                    </p>
+
+                    <p class="text-muted small mb-0">
+                        {{ produto.estoque }}
+                        {% if produto.estoque == 1 %}
+                            unidade disponível
+                        {% else %}
+                            unidades disponíveis
+                        {% endif %}
+                    </p>
+
+                {% else %}
+
+                    <p class="text-danger fw-semibold mb-0">
+                        Produto sem estoque
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Botão de compra condicional -->
+
+            {% if produto.estoque > 0 %}
+
+                <a href="{{ url_for('comprar', modelo=produto.slug) }}"
+                   class="btn btn-success btn-lg w-100 mt-3">
+
+                    Comprar o Aura Pro
+
+                </a>
+
+            {% else %}
+
+                <button type="button"
+                        class="btn btn-secondary btn-lg w-100 mt-3"
+                        disabled>
+
+                    Produto indisponível
+
+                </button>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% endblock %}

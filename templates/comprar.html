@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% from 'macros.html' import render_campo, render_erros, render_erros_csrf %}
+
+{% block title %}Aura Audio - Comprar{% endblock %}
+
+{% block content %}
+
+<div class="container my-5 flex-grow-1">
+
+    <h2 class="text-center mb-4">Finalize sua Compra</h2>
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body p-4">
+
+                    <form id="formCompra"
+                          method="POST"
+                          action="{{ url_for('comprar') }}"
+                          novalidate>
+
+                        {{ form.hidden_tag() }}
+
+                        {{ render_erros_csrf(form) }}
+
+                        <!-- Nome completo -->
+
+                        <div class="mb-3">
+
+                            {{ render_campo(
+                                form.nome,
+                                placeholder='Digite seu nome',
+                                autocomplete='name'
+                            ) }}
+
+                        </div>
+
+                        <!-- E-mail -->
+
+                        <div class="mb-3">
+
+                            {{ render_campo(
+                                form.email,
+                                placeholder='seu@email.com',
+                                autocomplete='email'
+                            ) }}
+
+                        </div>
+
+                        <!-- Seleção do modelo -->
+
+                        <div class="mb-3">
+
+                            <label for="modeloFone" class="form-label">
+                                Qual modelo você deseja?
+                            </label>
+
+                            <select class="form-select {% if form.modelo.errors %}is-invalid{% endif %}"
+                                    id="modeloFone"
+                                    name="{{ form.modelo.name }}"
+                                    required>
+
+                                <option value=""
+                                        disabled
+                                        {% if not form.modelo.data %}selected{% endif %}>
+                                    Selecione um fone...
+                                </option>
+
+                                {% for produto in produtos %}
+
+                                    <option value="{{ produto.slug }}"
+                                            {% if form.modelo.data == produto.slug %}selected{% endif %}
+                                            {% if produto.estoque <= 0 %}disabled{% endif %}>
+
+                                        {{ produto.nome }} -
+                                        {{ produto.preco | moeda }}
+
+                                        {% if produto.estoque <= 0 %}
+                                            (Sem estoque)
+                                        {% endif %}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            {{ render_erros(form.modelo) }}
+
+                        </div>
+
+                        <!-- Seleção da cor -->
+
+                        <div class="mb-3">
+
+                            <label for="cor" class="form-label">
+                                Cor do Fone
+                            </label>
+
+                            <select class="form-select {% if form.cor.errors %}is-invalid{% endif %}"
+                                    id="cor"
+                                    name="{{ form.cor.name }}"
+                                    aria-describedby="ajudaCor"
+                                    required>
+
+                                {% for valor, rotulo in form.cor.choices %}
+
+                                    {% set modelos = [] %}
+
+                                    {% for produto in produtos %}
+
+                                        {% if valor in produto.listar_cores() %}
+
+                                            {% set _ = modelos.append(produto.slug) %}
+
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                    <option value="{{ valor }}"
+                                            data-modelos="{{ modelos | join(' ') }}"
+                                            {% if form.cor.data == valor %}selected{% endif %}>
+
+                                        {{ rotulo }}
+
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            {{ render_erros(form.cor) }}
+
+                            <div id="ajudaCor" class="form-text">
+
+                                As cores disponíveis mudam de acordo
+                                com o modelo escolhido.
+
+                            </div>
+
+                        </div>
+
+                        <!-- Opções de entrega -->
+
+                        <fieldset class="mb-4">
+
+                            <legend class="form-label fs-6">
+                                Opção de Entrega
+                            </legend>
+
+                            {% for opcao in form.entrega %}
+
+                                <div class="form-check form-check-inline">
+
+                                    {{ opcao(class_='form-check-input') }}
+
+                                    {{ opcao.label(class_='form-check-label') }}
+
+                                </div>
+
+                            {% endfor %}
+
+                            {{ render_erros(form.entrega) }}
+
+                        </fieldset>
+
+                        <!-- Aviso sobre a compra -->
+
+                        <div class="alert alert-light border small">
+
+                            Esta é uma compra simulada para fins
+                            acadêmicos. Nenhum pagamento será realizado.
+
+                        </div>
+
+                        <!-- Botão de envio -->
+
+                        {{ form.submit(class_='btn btn-success w-100 btn-lg') }}
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% endblock %}

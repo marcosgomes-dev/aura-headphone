@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+
+{% block title %}Aura Audio - Fones sem fio{% endblock %}
+
+{% block content %}
+
+{% set destaque = produtos | selectattr('slug', 'equalto', 'pro') | first | default(none) %}
+
+<!-- Banner principal -->
+
+{% if destaque %}
+
+<header class="banner-principal text-center text-white d-flex align-items-center justify-content-center"
+        style="background-image: url('{{ url_for('static', filename=destaque.imagem) }}');">
+
+    <div class="conteudo-banner p-5 rounded">
+
+        <h1 class="display-3 fw-bold">
+            {{ destaque.nome }}
+        </h1>
+
+        <p class="lead">
+            Ouça suas músicas com qualidade, sem fios e com muito conforto.
+        </p>
+
+        <h2 class="fw-bold mt-3">
+            {{ destaque.preco | moeda }}
+        </h2>
+
+        {% if destaque.estoque > 0 %}
+
+            <p class="mb-2">
+                Produto em estoque
+            </p>
+
+        {% else %}
+
+            <p class="mb-2">
+                Temporariamente indisponível
+            </p>
+
+        {% endif %}
+
+        <a href="{{ url_for('aura_pro') }}"
+           class="btn btn-primary btn-lg mt-3">
+
+            Ver Detalhes
+
+        </a>
+
+    </div>
+
+</header>
+
+{% endif %}
+
+<!-- Características principais -->
+
+<section class="container my-5">
+
+    <div class="row text-center">
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h3 class="card-title">
+                        Cancelamento de Ruído
+                    </h3>
+
+                    <p class="card-text">
+                        Bloqueie o som externo e foque apenas
+                        no que você quer ouvir.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h3 class="card-title">
+                        Bateria de 40 Horas
+                    </h3>
+
+                    <p class="card-text">
+                        Ouça suas músicas favoritas o dia inteiro
+                        com uma única carga.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h3 class="card-title">
+                        Design Premium
+                    </h3>
+
+                    <p class="card-text">
+                        Acabamento minimalista em metal e couro
+                        sintético super macio.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Catálogo dinâmico -->
+
+<section class="container my-5 pt-5 border-top">
+
+    <h2 class="text-center mb-5">
+        Conheça Nossos Outros Modelos
+    </h2>
+
+    <div class="row text-center justify-content-center">
+
+        {% for produto in produtos if produto.slug != 'pro' %}
+
+            <div class="col-md-6 mb-4">
+
+                <div class="card h-100 shadow-sm border-0">
+
+                    <img src="{{ url_for('static', filename=produto.imagem) }}"
+                         class="card-img-top rounded"
+                         alt="{{ produto.nome }}">
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h4 class="card-title mt-3">
+
+                            {{ produto.nome }}
+
+                        </h4>
+
+                        <p class="card-text text-muted">
+
+                            {{ produto.descricao }}
+
+                        </p>
+
+                        <h3 class="fw-bold mt-2">
+
+                            {{ produto.preco | moeda }}
+
+                        </h3>
+
+                        {% if produto.estoque > 0 %}
+
+                            <p class="text-success fw-semibold mb-1">
+
+                                Produto em estoque
+
+                            </p>
+
+                            <p class="text-muted small">
+
+                                {{ produto.estoque }}
+
+                                {% if produto.estoque == 1 %}
+                                    unidade disponível
+                                {% else %}
+                                    unidades disponíveis
+                                {% endif %}
+
+                            </p>
+
+                        {% else %}
+
+                            <p class="text-danger fw-semibold">
+
+                                Produto sem estoque
+
+                            </p>
+
+                        {% endif %}
+
+                        <div class="mt-auto pt-3">
+
+                            {% if produto.slug == 'sport' %}
+
+                                <a href="{{ url_for('aura_sport') }}"
+                                   class="btn btn-outline-primary mb-2">
+
+                                    Ver o {{ produto.nome }}
+
+                                </a>
+
+                            {% elif produto.slug == 'studio' %}
+
+                                <a href="{{ url_for('aura_studio') }}"
+                                   class="btn btn-outline-primary mb-2">
+
+                                    Ver o {{ produto.nome }}
+
+                                </a>
+
+                            {% endif %}
+
+                            {% if produto.estoque > 0 %}
+
+                                <a href="{{ url_for('comprar', modelo=produto.slug) }}"
+                                   class="btn btn-success mb-2">
+
+                                    Comprar
+
+                                </a>
+
+                            {% else %}
+
+                                <button type="button"
+                                        class="btn btn-secondary mb-2"
+                                        disabled>
+
+                                    Indisponível
+
+                                </button>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="col-12">
+
+                <p class="text-muted">
+
+                    Nenhum outro modelo disponível no catálogo.
+
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- Seção institucional -->
+
+<section class="bg-white border-top border-bottom py-5">
+
+    <div class="container">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-md-6">
+
+                <img src="{{ url_for('static', filename='img/lifestyle.jpg') }}"
+                     class="img-fluid rounded shadow-sm"
+                     alt="Fone Aura Pro sobre uma mesa de trabalho">
+
+            </div>
+
+            <div class="col-md-6">
+
+                <h2 class="mb-3">
+                    Quem faz a Aura
+                </h2>
+
+                <p class="text-muted">
+
+                    A Aura Audio nasceu da vontade de juntar som de
+                    estúdio e liberdade sem fios em fones feitos para
+                    o dia a dia. Cada modelo é pensado para um jeito
+                    diferente de ouvir: no trabalho, no treino ou
+                    na mesa de mixagem.
+
+                </p>
+
+                <a href="{{ url_for('sobre') }}"
+                   class="btn btn-outline-dark me-2 mb-2">
+
+                    Conheça nossa história
+
+                </a>
+
+                <a href="{{ url_for('contato') }}"
+                   class="btn btn-link mb-2">
+
+                    Fale com a gente
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

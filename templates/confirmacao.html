@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Pedido Confirmado - Aura Audio{% endblock %}
+
+{% block content %}
+
+<main class="container my-5 flex-grow-1">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <!-- Confirmação -->
+
+                    <div class="text-center mb-4">
+
+                        <div class="display-3 text-success mb-3">
+                            &#10003;
+                        </div>
+
+                        <h1 class="h2 fw-bold">
+                            Pedido realizado com sucesso!
+                        </h1>
+
+                        <p class="text-muted">
+
+                            Seu pedido foi registrado em nosso sistema.
+
+                        </p>
+
+                    </div>
+
+                    <!-- Código de acompanhamento -->
+
+                    <div class="alert alert-success text-center">
+
+                        <p class="mb-2 fw-bold">
+                            Código de acompanhamento
+                        </p>
+
+                        <code class="d-block fs-6 text-dark text-break user-select-all">
+                            {{ pedido.codigo }}
+                        </code>
+
+                        <p class="small mt-2 mb-0">
+
+                            Guarde este código para consultar
+                            seu pedido posteriormente.
+
+                        </p>
+
+                    </div>
+
+                    <!-- Resumo do pedido -->
+
+                    <h2 class="h5 mt-4 mb-3">
+                        Resumo do pedido
+                    </h2>
+
+                    <div class="row align-items-center g-3 mb-4">
+
+                        <div class="col-sm-4">
+
+                            <img src="{{ url_for('static', filename=pedido.produto.imagem) }}"
+                                 alt="{{ pedido.produto.nome }}"
+                                 class="img-fluid rounded">
+
+                        </div>
+
+                        <div class="col-sm-8">
+
+                            <h3 class="h5">
+                                {{ pedido.produto.nome }}
+                            </h3>
+
+                            <p class="text-muted mb-0">
+                                {{ pedido.produto.descricao }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="table align-middle">
+
+                            <tbody>
+
+                                <tr>
+
+                                    <th scope="row">Produto</th>
+
+                                    <td class="text-end">
+                                        {{ pedido.produto.nome }}
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th scope="row">Cor</th>
+
+                                    <td class="text-end">
+
+                                        {% if pedido.cor == 'preto' %}
+
+                                            Preto Absoluto
+
+                                        {% elif pedido.cor == 'prata' %}
+
+                                            Prata Lunar
+
+                                        {% elif pedido.cor == 'madeira' %}
+
+                                            Madeira de Nogueira
+
+                                        {% else %}
+
+                                            {{ pedido.cor }}
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th scope="row">Quantidade</th>
+
+                                    <td class="text-end">1</td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th scope="row">Entrega</th>
+
+                                    <td class="text-end">
+                                        {{ pedido.entrega | upper }}
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th scope="row">Status</th>
+
+                                    <td class="text-end">
+
+                                        <span class="badge bg-success">
+                                            {{ pedido.status }}
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                                <tr>
+
+                                    <th scope="row">Valor total</th>
+
+                                    <td class="text-end fw-bold fs-5">
+
+                                        {{ pedido.valor_total | moeda }}
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- Aviso acadêmico -->
+
+                    <div class="alert alert-light border small mt-4">
+
+                        Esta compra é uma simulação para fins
+                        acadêmicos. Nenhum pagamento foi realizado
+                        e nenhum produto será enviado.
+
+                    </div>
+
+                    <!-- Navegação -->
+
+                    <div class="d-grid gap-2 mt-4">
+
+                        <a href="{{ url_for('consultar_pedido') }}"
+                           class="btn btn-dark btn-lg">
+
+                            Acompanhar meu pedido
+
+                        </a>
+
+                        <a href="{{ url_for('index') }}"
+                           class="btn btn-outline-secondary">
+
+                            Voltar para a página inicial
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}
