@@ -61,7 +61,7 @@ function configurarCompra() {
     ).get('modelo');
 
     const modeloValido = [...selecaoModelo.options].some(
-        (opcao) => opcao.value === modeloParametro
+        (opcao) => opcao.value === modeloParametro && !opcao.disabled
     );
 
     // Seleciona o modelo apenas quando não existe seleção anterior

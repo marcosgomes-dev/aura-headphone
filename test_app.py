@@ -1,4 +1,5 @@
 import os
+import re
 import unittest
 
 from decimal import Decimal
@@ -397,6 +398,30 @@ class TestAuraAudio(unittest.TestCase):
             b'Cliente Teste',
             resposta.data
         )
+
+    def test_25_preselecao_modelo_sem_estoque(self):
+
+        produto = Produto.query.filter_by(slug='pro').first()
+
+        produto.estoque = 0
+
+        db.session.commit()
+
+        resposta = self.client.get('/comprar?modelo=pro')
+
+        self.assertEqual(resposta.status_code, 200)
+
+        # O modelo sem estoque não deve vir selecionado
+        opcao_pro = re.search(rb'<option value="pro"[^>]*>', resposta.data).group()
+
+        self.assertNotIn(b'selected', opcao_pro)
+
+        # Um modelo com estoque continua sendo pré-selecionado
+        resposta = self.client.get('/comprar?modelo=sport')
+
+        opcao_sport = re.search(rb'<option value="sport"[^>]*>', resposta.data).group()
+
+        self.assertIn(b'selected', opcao_sport)
 
 
 if __name__ == '__main__':

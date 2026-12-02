@@ -169,12 +169,12 @@ def comprar():
         for produto in produtos
     ]
 
-    # Pré-seleciona o produto indicado na URL
+    # Pré-seleciona o produto indicado na URL, se houver estoque
     if request.method == 'GET':
 
         modelo = request.args.get('modelo')
 
-        if modelo in [p.slug for p in produtos]:
+        if modelo in [p.slug for p in produtos if p.estoque > 0]:
 
             form.modelo.data = modelo
 
