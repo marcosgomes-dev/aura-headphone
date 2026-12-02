@@ -144,6 +144,8 @@ class ConsultaForm(FlaskForm):
 
     codigo = StringField(
         'Código do pedido',
+        # Remove espaços copiados junto com o código
+        filters=[lambda valor: valor.strip() if valor else valor],
         validators=[
             DataRequired(message='Informe o código do pedido.'),
             Length(

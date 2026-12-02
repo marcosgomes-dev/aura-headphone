@@ -423,6 +423,27 @@ class TestAuraAudio(unittest.TestCase):
 
         self.assertIn(b'selected', opcao_sport)
 
+    def test_26_consulta_codigo_com_espacos(self):
+
+        self.client.post(
+            '/comprar',
+            data=self.dados_compra()
+        )
+
+        pedido = Pedido.query.first()
+
+        resposta = self.client.post(
+            '/pedido',
+            data={'codigo': f'  {pedido.codigo} \n'}
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        self.assertIn(
+            b'Detalhes do pedido',
+            resposta.data
+        )
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
