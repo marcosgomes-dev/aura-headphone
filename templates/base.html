@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Aura Audio{% endblock %}</title>
+
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="icon" href="{{ url_for('static', filename='img/logo.jpg') }}" type="image/jpeg">
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+    <!-- Barra de navegação -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+        <div class="container">
+
+            <a class="navbar-brand d-flex align-items-center"
+               href="{{ url_for('index') }}">
+
+                <img src="{{ url_for('static', filename='img/logo.jpg') }}"
+                     alt=""
+                     width="30"
+                     height="30"
+                     class="me-2 rounded-circle">
+
+                Aura Audio
+
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuAura"
+                    aria-controls="menuAura"
+                    aria-expanded="false"
+                    aria-label="Abrir menu de navegação">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuAura">
+
+                <ul class="navbar-nav ms-auto">
+
+                    <!-- Home -->
+
+                    <li class="nav-item">
+
+                        <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+                           href="{{ url_for('index') }}">
+                            Home
+                        </a>
+
+                    </li>
+
+                    <!-- Produtos -->
+
+                    <li class="nav-item dropdown">
+
+                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['aura_pro', 'aura_sport', 'aura_studio'] %}active{% endif %}"
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false">
+
+                            Produtos
+
+                        </a>
+
+                        <ul class="dropdown-menu">
+
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{{ url_for('aura_pro') }}">
+                                    Aura Pro
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{{ url_for('aura_sport') }}">
+                                    Aura Sport
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{{ url_for('aura_studio') }}">
+                                    Aura Studio
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+                    <!-- Sobre -->
+
+                    <li class="nav-item">
+
+                        <a class="nav-link {% if request.endpoint == 'sobre' %}active{% endif %}"
+                           href="{{ url_for('sobre') }}">
+                            Sobre
+                        </a>
+
+                    </li>
+
+                    <!-- Contato -->
+
+                    <li class="nav-item">
+
+                        <a class="nav-link {% if request.endpoint == 'contato' %}active{% endif %}"
+                           href="{{ url_for('contato') }}">
+                            Contato
+                        </a>
+
+                    </li>
+
+                    <!-- Meus Pedidos -->
+
+                    <li class="nav-item">
+
+                        <a class="nav-link {% if request.endpoint == 'consultar_pedido' %}active{% endif %}"
+                           href="{{ url_for('consultar_pedido') }}">
+                            Meus Pedidos
+                        </a>
+
+                    </li>
+
+                    <!-- Comprar -->
+
+                    <li class="nav-item">
+
+                        <a class="nav-link {% if request.endpoint == 'comprar' %}active{% endif %}"
+                           href="{{ url_for('comprar') }}">
+                            Comprar
+                        </a>
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Mensagens de feedback da aplicação -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            <div class="container mt-4">
+
+                {% for category, message in messages %}
+
+                    <div class="alert alert-{{ category }} alert-dismissible fade show"
+                         role="alert">
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Fechar">
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    <!-- Conteúdo específico de cada página -->
+
+    {% block content %}{% endblock %}
+
+
+    <!-- Rodapé -->
+
+    <footer class="bg-dark text-white py-4 mt-auto">
+
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+
+            <p class="mb-0">
+                &copy; 2026 Aura Audio. Projeto Acadêmico.
+            </p>
+
+            <ul class="list-inline mb-0">
+
+                <li class="list-inline-item">
+
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-75-hover"
+                       href="{{ url_for('sobre') }}">
+                        Sobre a marca
+                    </a>
+
+                </li>
+
+                <li class="list-inline-item">
+
+                    <a class="link-light link-underline-opacity-0 link-underline-opacity-75-hover"
+                       href="{{ url_for('contato') }}">
+                        Fale conosco
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Scripts compartilhados -->
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+
+</html>

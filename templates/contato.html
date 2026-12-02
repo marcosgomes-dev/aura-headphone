@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+
+{% from 'macros.html' import render_campo, render_erros, render_erros_csrf %}
+
+{% block title %}Contato - Aura Audio{% endblock %}
+
+{% block content %}
+
+<main class="container my-5 flex-grow-1">
+
+    <h1 class="text-center mb-2">Fale conosco</h1>
+
+    <p class="text-center text-muted mb-5">
+        Dúvidas sobre os produtos, pedidos ou garantia? Mande uma mensagem.
+    </p>
+
+    <div class="row g-4 gy-5">
+
+        <div class="col-lg-7">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body p-4">
+
+                    <form id="formContato"
+                          method="POST"
+                          action="{{ url_for('contato') }}"
+                          novalidate>
+
+                        {{ form.hidden_tag() }}
+
+                        {{ render_erros_csrf(form) }}
+
+                        <!-- Nome e e-mail -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="nomeContato" class="form-label">
+                                    Nome
+                                </label>
+
+                                {{ form.nome(
+                                    id='nomeContato',
+                                    class_='form-control' ~ (' is-invalid' if form.nome.errors else ''),
+                                    autocomplete='name',
+                                    placeholder='Seu nome'
+                                ) }}
+
+                                {{ render_erros(form.nome) }}
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="emailContato" class="form-label">
+                                    E-mail
+                                </label>
+
+                                {{ form.email(
+                                    id='emailContato',
+                                    class_='form-control' ~ (' is-invalid' if form.email.errors else ''),
+                                    autocomplete='email',
+                                    placeholder='seu@email.com'
+                                ) }}
+
+                                {{ render_erros(form.email) }}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Assunto -->
+
+                        <div class="mb-3">
+
+                            {{ render_campo(
+                                form.assunto,
+                                classe='form-select'
+                            ) }}
+
+                        </div>
+
+                        <!-- Mensagem -->
+
+                        <div class="mb-3">
+
+                            <label for="mensagemContato" class="form-label">
+                                Mensagem
+                            </label>
+
+                            {{ form.mensagem(
+                                id='mensagemContato',
+                                class_='form-control' ~ (' is-invalid' if form.mensagem.errors else ''),
+                                rows=5,
+                                minlength=10,
+                                maxlength=500,
+                                placeholder='Escreva sua mensagem',
+                                aria_describedby='contadorCaracteres'
+                            ) }}
+
+                            {{ render_erros(form.mensagem) }}
+
+                            <div id="contadorCaracteres"
+                                 class="form-text text-end">
+                            </div>
+
+                        </div>
+
+                        <!-- Preferência por novidades -->
+
+                        <div class="form-check mb-4">
+
+                            {{ form.novidades(
+                                id='novidades',
+                                class_='form-check-input'
+                            ) }}
+
+                            {{ form.novidades.label(
+                                class_='form-check-label'
+                            ) }}
+
+                            {{ render_erros(form.novidades) }}
+
+                        </div>
+
+                        <!-- Botão de envio -->
+
+                        {{ form.submit(
+                            class_='btn btn-primary btn-lg w-100'
+                        ) }}
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Outros canais de atendimento -->
+
+        <div class="col-lg-5">
+
+            <h2 class="h4 mb-3">Outros canais</h2>
+
+            <dl class="mb-4">
+
+                <dt>E-mail</dt>
+
+                <dd>
+                    <a href="mailto:contato@auraaudio.com.br">
+                        contato@auraaudio.com.br
+                    </a>
+                </dd>
+
+                <dt>Telefone e WhatsApp</dt>
+                <dd>(21) 4000-1234</dd>
+
+                <dt>Atendimento</dt>
+                <dd>Segunda a sexta, das 9h às 18h</dd>
+
+                <dt>Redes sociais</dt>
+
+                <dd class="mb-0">
+                    @auraaudio no Instagram, TikTok e YouTube
+                </dd>
+
+            </dl>
+
+            <!-- Perguntas frequentes -->
+
+            <h2 class="h4 mb-3">Perguntas frequentes</h2>
+
+            <div class="accordion" id="perguntasFrequentes">
+
+                <div class="accordion-item">
+
+                    <h3 class="accordion-header">
+
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq1"
+                                aria-expanded="false"
+                                aria-controls="faq1">
+
+                            Qual é a garantia dos fones?
+
+                        </button>
+
+                    </h3>
+
+                    <div id="faq1"
+                         class="accordion-collapse collapse"
+                         data-bs-parent="#perguntasFrequentes">
+
+                        <div class="accordion-body">
+
+                            Todos os modelos têm 2 anos de garantia
+                            contra defeitos de fabricação, contados
+                            a partir da entrega.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="accordion-item">
+
+                    <h3 class="accordion-header">
+
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq2"
+                                aria-expanded="false"
+                                aria-controls="faq2">
+
+                            Quanto tempo demora a entrega?
+
+                        </button>
+
+                    </h3>
+
+                    <div id="faq2"
+                         class="accordion-collapse collapse"
+                         data-bs-parent="#perguntasFrequentes">
+
+                        <div class="accordion-body">
+
+                            Pelo Sedex, de 2 a 5 dias úteis.
+                            Pelo PAC, de 7 a 12 dias úteis,
+                            dependendo da sua região.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="accordion-item">
+
+                    <h3 class="accordion-header">
+
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#faq3"
+                                aria-expanded="false"
+                                aria-controls="faq3">
+
+                            Posso trocar as almofadas do fone?
+
+                        </button>
+
+                    </h3>
+
+                    <div id="faq3"
+                         class="accordion-collapse collapse"
+                         data-bs-parent="#perguntasFrequentes">
+
+                        <div class="accordion-body">
+
+                            Sim. Vendemos almofadas, cabos e pontas
+                            de silicone de reposição para todos os
+                            modelos. Peça pelo formulário ao lado,
+                            escolhendo o assunto "Garantia e assistência".
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% endblock %}

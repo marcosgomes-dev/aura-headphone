@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ produto.nome }} - Aura Audio{% endblock %}
+
+{% block content %}
+
+<div class="container my-5 flex-grow-1">
+
+    <h2 class="text-center mb-5">
+        {{ produto.nome }}
+    </h2>
+
+    <div class="row align-items-center">
+
+        <div class="col-md-6 mb-4">
+
+            <div class="product-gallery">
+
+                <img id="imagemPrincipal"
+                     src="{{ url_for('static', filename=produto.imagem) }}"
+                     class="img-fluid rounded shadow w-100 mb-3"
+                     alt="{{ produto.nome }} em destaque">
+
+                <div class="row">
+
+                    <div class="col-4">
+
+                        <img src="{{ url_for('static', filename=produto.imagem) }}"
+                             class="img-fluid rounded miniatura active"
+                             tabindex="0"
+                             role="button"
+                             alt="Aura Sport com o estojo de carregamento">
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <img src="{{ url_for('static', filename='img/sport_2.jpg') }}"
+                             class="img-fluid rounded miniatura"
+                             tabindex="0"
+                             role="button"
+                             alt="Aura Sport com gancho de orelha">
+
+                    </div>
+
+                    <div class="col-4">
+
+                        <img src="{{ url_for('static', filename='img/sport_3.jpg') }}"
+                             class="img-fluid rounded miniatura"
+                             tabindex="0"
+                             role="button"
+                             alt="Aura Sport molhado, resistente à água">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <!-- Descrição dinâmica -->
+
+            <p class="lead">
+                {{ produto.descricao }}
+            </p>
+
+            <!-- Características do produto -->
+
+            <h3 class="h4">Para quem se Movimenta</h3>
+
+            <p>
+                O Aura Sport foi feito para o seu treino.
+                Com proteção IPX7 e ganchos seguros, os fones
+                ficam no lugar mesmo quando você transpira
+                ou pega chuva leve.
+            </p>
+
+            <h3 class="h4">Estojo Prático</h3>
+
+            <p>
+                O estojo oferece recargas rápidas para garantir
+                que você tenha bateria suficiente ao longo da semana.
+            </p>
+
+            <!-- Especificações técnicas -->
+
+            <table class="table table-striped mt-4">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>Especificação</th>
+                        <th>Detalhe</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Formato</td>
+                        <td>Intra-auricular (In-Ear)</td>
+                    </tr>
+
+                    <tr>
+                        <td>Resistência à água</td>
+                        <td>IPX7 (À prova de suor e água)</td>
+                    </tr>
+
+                    <tr>
+                        <td>Autonomia</td>
+                        <td>Até 8h nos fones + 24h na case</td>
+                    </tr>
+
+                    <tr>
+
+                        <td>Cores disponíveis</td>
+
+                        <td>
+
+                            {% for cor in produto.listar_cores() %}
+
+                                {% if cor == 'preto' %}
+                                    Preto Absoluto
+                                {% elif cor == 'prata' %}
+                                    Prata Lunar
+                                {% elif cor == 'madeira' %}
+                                    Madeira de Nogueira
+                                {% else %}
+                                    {{ cor | capitalize }}
+                                {% endif %}
+
+                                {% if not loop.last %}, {% endif %}
+
+                            {% endfor %}
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <!-- Preço e disponibilidade -->
+
+            <div class="border rounded p-3 mt-4">
+
+                <p class="text-muted mb-1">
+                    Preço
+                </p>
+
+                <h3 class="display-6 fw-bold mb-3">
+                    {{ produto.preco | moeda }}
+                </h3>
+
+                {% if produto.estoque > 0 %}
+
+                    <p class="text-success fw-semibold mb-1">
+                        Produto em estoque
+                    </p>
+
+                    <p class="text-muted small mb-0">
+
+                        {{ produto.estoque }}
+
+                        {% if produto.estoque == 1 %}
+                            unidade disponível
+                        {% else %}
+                            unidades disponíveis
+                        {% endif %}
+
+                    </p>
+
+                {% else %}
+
+                    <p class="text-danger fw-semibold mb-0">
+                        Produto sem estoque
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Botão de compra condicional -->
+
+            {% if produto.estoque > 0 %}
+
+                <a href="{{ url_for('comprar', modelo=produto.slug) }}"
+                   class="btn btn-success btn-lg w-100 mt-3">
+
+                    Comprar o Aura Sport
+
+                </a>
+
+            {% else %}
+
+                <button type="button"
+                        class="btn btn-secondary btn-lg w-100 mt-3"
+                        disabled>
+
+                    Produto indisponível
+
+                </button>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% endblock %}

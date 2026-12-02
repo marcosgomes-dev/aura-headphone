@@ -1,0 +1,29 @@
+# Ambientes virtuais
+venv/
+.venv/
+
+# Variáveis de ambiente
+.env
+
+# Arquivos Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Banco de dados
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Arquivos de testes e cache
+.pytest_cache/
+.coverage
+
+# Configurações locais
+.vscode/
+.idea/
