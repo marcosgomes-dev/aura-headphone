@@ -1,5 +1,7 @@
 import os
 import re
+import subprocess
+import sys
 import unittest
 
 from decimal import Decimal
@@ -629,6 +631,52 @@ class TestAuraAudio(unittest.TestCase):
         self.assertIn('Preto Absoluto', html)
         self.assertIn('badge bg-danger', html)
         self.assertNotIn('badge bg-success', html)
+
+    # TESTES DE CONFIGURAÇÃO DE PRODUÇÃO
+
+    def test_35_secret_key_ausente_gera_runtime_error(self):
+
+        env = os.environ.copy()
+        env['SECRET_KEY'] = ''
+        env['AURA_TESTING'] = '1'
+
+        resultado = subprocess.run(
+            [sys.executable, '-c', 'import app'],
+            cwd=os.path.dirname(os.path.abspath(__file__)),
+            env=env,
+            capture_output=True,
+            text=True
+        )
+
+        self.assertNotEqual(resultado.returncode, 0)
+        self.assertIn('RuntimeError', resultado.stderr)
+        self.assertIn('SECRET_KEY', resultado.stderr)
+
+    def test_36_database_url_padrao_absoluto(self):
+
+        env = os.environ.copy()
+        env['SECRET_KEY'] = 'chave-teste-producao'
+        env['DATABASE_URL'] = ''
+        env.pop('AURA_TESTING', None)
+
+        resultado = subprocess.run(
+            [
+                sys.executable,
+                '-c',
+                "import app; print(app.app.config['SQLALCHEMY_DATABASE_URI'])"
+            ],
+            cwd=os.path.dirname(os.path.abspath(__file__)),
+            env=env,
+            capture_output=True,
+            text=True
+        )
+
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+
+        uri = resultado.stdout.strip()
+
+        self.assertTrue(uri.startswith('sqlite:///'))
+        self.assertTrue(uri.endswith('/instance/aura.db'))
 
 
 if __name__ == '__main__':
