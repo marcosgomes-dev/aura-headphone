@@ -170,3 +170,9 @@ class ConsultaForm(FlaskForm):
             raise ValidationError(
                 'O código informado não é válido.'
             )
+
+# ---------- Formulário de cancelamento de pedido ----------
+
+class CancelarPedidoForm(FlaskForm):
+
+    submit = SubmitField('Cancelar Pedido')
