@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Erro interno - Aura Audio{% endblock %}
+
+{% block content %}
+
+<main class="flex-grow-1">
+
+    <section class="container my-5 py-5 text-center">
+
+        <p class="display-1 fw-bold text-secondary mb-0">500</p>
+
+        <h1 class="h2 fw-bold mb-3">Algo deu errado</h1>
+
+        <p class="lead text-muted mx-auto mb-4" style="max-width: 32rem;">
+            Tivemos um problema inesperado ao processar sua solicitação.
+            Tente novamente em alguns instantes.
+        </p>
+
+        <a class="btn btn-dark btn-lg" href="{{ url_for('index') }}">
+            Voltar para a Home
+        </a>
+
+    </section>
+
+</main>
+
+{% endblock %}

@@ -107,6 +107,8 @@ def index():
 @app.route('/sobre')
 def sobre():
 
+    app.logger.debug('Página "Sobre" acessada.')
+
     return render_template('sobre.html')
 
 
@@ -115,9 +117,21 @@ def sobre():
 @app.route('/aura-pro')
 def aura_pro():
 
+    app.logger.debug(
+        'Página de produto acessada. Rota: %s | Slug: %s',
+        request.path,
+        'pro'
+    )
+
     produto = Produto.query.filter_by(
         slug='pro'
     ).first_or_404()
+
+    app.logger.debug(
+        'Produto carregado. ID: %s | Estoque: %s',
+        produto.id,
+        produto.estoque
+    )
 
     return render_template(
         'aura_pro.html',
@@ -128,9 +142,21 @@ def aura_pro():
 @app.route('/aura-sport')
 def aura_sport():
 
+    app.logger.debug(
+        'Página de produto acessada. Rota: %s | Slug: %s',
+        request.path,
+        'sport'
+    )
+
     produto = Produto.query.filter_by(
         slug='sport'
     ).first_or_404()
+
+    app.logger.debug(
+        'Produto carregado. ID: %s | Estoque: %s',
+        produto.id,
+        produto.estoque
+    )
 
     return render_template(
         'aura_sport.html',
@@ -141,9 +167,21 @@ def aura_sport():
 @app.route('/aura-studio')
 def aura_studio():
 
+    app.logger.debug(
+        'Página de produto acessada. Rota: %s | Slug: %s',
+        request.path,
+        'studio'
+    )
+
     produto = Produto.query.filter_by(
         slug='studio'
     ).first_or_404()
+
+    app.logger.debug(
+        'Produto carregado. ID: %s | Estoque: %s',
+        produto.id,
+        produto.estoque
+    )
 
     return render_template(
         'aura_studio.html',
@@ -151,10 +189,33 @@ def aura_studio():
     )
 
 
+# ---------- Comparação de modelos ----------
+
+@app.route('/comparar')
+def comparar():
+
+    produtos = Produto.query.order_by(Produto.id).all()
+
+    app.logger.debug(
+        'Página de comparação acessada. Produtos carregados: %s',
+        len(produtos)
+    )
+
+    return render_template(
+        'comparar.html',
+        produtos=produtos
+    )
+
+
 # ---------- Realização de pedidos ----------
 
 @app.route('/comprar', methods=['GET', 'POST'])
 def comprar():
+
+    app.logger.debug(
+        'Rota /comprar acessada. Método: %s',
+        request.method
+    )
 
     form = CompraForm()
 
@@ -178,8 +239,29 @@ def comprar():
 
             form.modelo.data = modelo
 
+            app.logger.debug(
+                'Modelo pré-selecionado pela URL: %s',
+                modelo
+            )
+
+        elif modelo:
+
+            # %r evita que quebras de linha na URL "poluam" o log
+            app.logger.debug(
+                'Modelo da URL ignorado (inexistente ou sem estoque): %r',
+                modelo
+            )
+
     # Validação do formulário enviado
     if form.validate_on_submit():
+
+        # Registra só dados do produto, nunca nome/e-mail do cliente
+        app.logger.debug(
+            'Formulário de compra válido. Modelo: %s | Cor: %s | Entrega: %s',
+            form.modelo.data,
+            form.cor.data,
+            form.entrega.data
+        )
 
         produto = Produto.query.filter_by(
             slug=form.modelo.data
@@ -279,6 +361,11 @@ def comprar():
             'Formulário de compra inválido.'
         )
 
+        app.logger.debug(
+            'Campos com erro na compra: %s',
+            list(form.errors.keys())
+        )
+
     return render_template(
         'comprar.html',
         form=form,
@@ -291,9 +378,20 @@ def comprar():
 @app.route('/contato', methods=['GET', 'POST'])
 def contato():
 
+    app.logger.debug(
+        'Rota /contato acessada. Método: %s',
+        request.method
+    )
+
     form = ContatoForm()
 
     if form.validate_on_submit():
+
+        app.logger.debug(
+            'Formulário de contato válido. Assunto: %s | Novidades: %s',
+            form.assunto.data,
+            form.novidades.data
+        )
 
         try:
 
@@ -341,6 +439,11 @@ def contato():
             'Formulário de contato inválido.'
         )
 
+        app.logger.debug(
+            'Campos com erro no contato: %s',
+            list(form.errors.keys())
+        )
+
     return render_template(
         'contato.html',
         form=form
@@ -352,9 +455,18 @@ def contato():
 @app.route('/confirmacao/<codigo>')
 def confirmacao(codigo):
 
+    # O código do pedido funciona como "senha" de acesso, por isso não é logado
+    app.logger.debug('Rota /confirmacao acessada.')
+
     pedido = Pedido.query.filter_by(
         codigo=codigo
     ).first_or_404()
+
+    app.logger.debug(
+        'Confirmação exibida. Pedido ID: %s | Status: %s',
+        pedido.id,
+        pedido.status
+    )
 
     return render_template(
         'confirmacao.html',
@@ -366,6 +478,11 @@ def confirmacao(codigo):
 
 @app.route('/pedido', methods=['GET', 'POST'])
 def consultar_pedido():
+
+    app.logger.debug(
+        'Rota /pedido acessada. Método: %s',
+        request.method
+    )
 
     form = ConsultaForm()
 
@@ -401,11 +518,44 @@ def consultar_pedido():
             'Formulário de consulta inválido.'
         )
 
+        app.logger.debug(
+            'Campos com erro na consulta: %s',
+            list(form.errors.keys())
+        )
+
     return render_template(
         'pedido.html',
         form=form,
         pedido=pedido
     )
+
+
+# ---------- Páginas de erro personalizadas ----------
+
+@app.errorhandler(404)
+def pagina_nao_encontrada(erro):
+
+    app.logger.warning(
+        'Página não encontrada (404): %r',
+        request.path
+    )
+
+    return render_template('404.html'), 404
+
+
+@app.errorhandler(500)
+def erro_interno(erro):
+
+    # Desfaz qualquer transação pela metade para não travar o banco
+    db.session.rollback()
+
+    app.logger.error(
+        'Erro interno (500) em %r',
+        request.path,
+        exc_info=True
+    )
+
+    return render_template('500.html'), 500
 
 
 # ---------- Execução da aplicação ----------

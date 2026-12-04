@@ -444,6 +444,58 @@ class TestAuraAudio(unittest.TestCase):
             resposta.data
         )
 
+    # TESTES DA COMPARAÇÃO E DA PÁGINA 404
+
+    def test_27_pagina_comparar(self):
+
+        resposta = self.client.get('/comparar')
+
+        self.assertEqual(resposta.status_code, 200)
+
+        html = resposta.get_data(as_text=True)
+
+        # Os 3 produtos cadastrados aparecem lado a lado, com preço formatado
+        for nome, preco in [
+            ('Aura Pro Wireless', '899,90'),
+            ('Aura Sport', '499,90'),
+            ('Aura Studio', '1.299,90')
+        ]:
+            self.assertIn(nome, html)
+            self.assertIn(preco, html)
+
+        # Cada produto com estoque tem seu botão "Comprar" já apontando para o modelo
+        for slug in ['pro', 'sport', 'studio']:
+            self.assertIn(f'/comprar?modelo={slug}', html)
+
+    def test_28_comparar_produto_sem_estoque(self):
+
+        produto = Produto.query.filter_by(slug='studio').first()
+
+        produto.estoque = 0
+
+        db.session.commit()
+
+        resposta = self.client.get('/comparar')
+
+        html = resposta.get_data(as_text=True)
+
+        self.assertEqual(resposta.status_code, 200)
+
+        # Sem estoque: botão desabilitado e sem link de compra para o modelo
+        self.assertIn('Indisponível', html)
+        self.assertNotIn('/comprar?modelo=studio', html)
+
+    def test_29_pagina_404_personalizada(self):
+
+        resposta = self.client.get('/rota-que-nao-existe')
+
+        self.assertEqual(resposta.status_code, 404)
+
+        html = resposta.get_data(as_text=True)
+
+        self.assertIn('Página não encontrada', html)
+        self.assertIn('Voltar para a Home', html)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
