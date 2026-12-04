@@ -78,9 +78,19 @@
                                 Detalhes do pedido
                             </h2>
 
-                            <span class="badge bg-success fs-6">
-                                {{ pedido.status }}
-                            </span>
+                            {% if pedido.status == 'Recebido' %}
+
+                                <span class="badge bg-success fs-6">
+                                    {{ pedido.status }}
+                                </span>
+
+                            {% elif pedido.status == 'Cancelado' %}
+
+                                <span class="badge bg-danger fs-6">
+                                    {{ pedido.status }}
+                                </span>
+
+{% endif %}
 
                         </div>
 
@@ -95,6 +105,14 @@
                                 {{ pedido.codigo }}
 
                             </code>
+
+                            <button type="button"
+                                    class="btn btn-outline-dark btn-sm mt-2 btn-copiar-codigo"
+                                    data-codigo="{{ pedido.codigo }}">
+
+                                Copiar código
+
+                            </button>
 
                         </div>
 
@@ -223,6 +241,24 @@
                             </table>
 
                         </div>
+                        {% if pedido.status == 'Recebido' %}
+
+                        <form method="POST"
+                                action="{{ url_for('cancelar_pedido', codigo=pedido.codigo) }}"
+                                class="mb-4">
+
+                            {{ cancelar_form.hidden_tag() }}
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger w-100">
+
+                                Cancelar Pedido
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
 
                         <div class="alert alert-light border small mb-0">
 
@@ -269,5 +305,10 @@
     </div>
 
 </main>
+ 
+{% endblock %}
 
+{% block scripts %}
+    {{ super() }}
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 {% endblock %}

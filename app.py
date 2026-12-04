@@ -16,7 +16,12 @@ from dotenv import load_dotenv
 from sqlalchemy.exc import SQLAlchemyError
 
 from models import db, Produto, Pedido, Mensagem
-from forms import CompraForm, ContatoForm, ConsultaForm
+from forms import (
+    CompraForm,
+    ContatoForm,
+    ConsultaForm,
+    CancelarPedidoForm
+)
 
 
 # ---------- Configuração da aplicação ----------
@@ -485,6 +490,7 @@ def consultar_pedido():
     )
 
     form = ConsultaForm()
+    cancelar_form = CancelarPedidoForm()
 
     pedido = None
 
@@ -526,9 +532,72 @@ def consultar_pedido():
     return render_template(
         'pedido.html',
         form=form,
+        cancelar_form=cancelar_form,
         pedido=pedido
     )
 
+# ---------- Cancelamento de pedido ----------
+
+@app.route('/pedido/<codigo>/cancelar', methods=['POST'])
+def cancelar_pedido(codigo):
+
+    form = CancelarPedidoForm()
+
+    if form.validate_on_submit():
+
+        pedido = Pedido.query.filter_by(
+            codigo=codigo
+        ).first_or_404()
+
+        if pedido.status != 'Recebido':
+
+            flash(
+                'Este pedido não pode mais ser cancelado.',
+                'warning'
+            )
+
+            return redirect(url_for('consultar_pedido'))
+
+        try:
+
+            pedido.status = 'Cancelado'
+            pedido.produto.estoque += 1
+
+            db.session.commit()
+
+            app.logger.info(
+                'Pedido cancelado. ID: %s',
+                pedido.id
+            )
+
+            flash(
+                'Pedido cancelado com sucesso.',
+                'success'
+            )
+
+        except SQLAlchemyError:
+
+            db.session.rollback()
+
+            app.logger.error(
+                'Erro ao cancelar pedido. ID: %s',
+                pedido.id,
+                exc_info=True
+            )
+
+            flash(
+                'Não foi possível cancelar o pedido. Tente novamente.',
+                'danger'
+            )
+
+    else:
+
+        flash(
+            'Não foi possível validar a solicitação de cancelamento.',
+            'warning'
+        )
+
+    return redirect(url_for('consultar_pedido'))
 
 # ---------- Páginas de erro personalizadas ----------
 

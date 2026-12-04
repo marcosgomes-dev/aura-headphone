@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     configurarGaleria();
     configurarCompra();
     configurarContato();
+    configurarCopiarCodigo();
 });
 
 /* ---------- Galeria de imagens ---------- */
@@ -176,5 +177,39 @@ function configurarContato() {
         }
 
         // Se os dados forem válidos, permite o envio ao Flask
+    });
+}
+
+/* ---------- Copiar código do pedido ---------- */
+
+function configurarCopiarCodigo() {
+    const botoes = document.querySelectorAll('.btn-copiar-codigo');
+
+    botoes.forEach((botao) => {
+
+        botao.addEventListener('click', async () => {
+
+            const codigo = botao.dataset.codigo;
+
+            try {
+
+                await navigator.clipboard.writeText(codigo);
+
+                const textoOriginal = botao.textContent.trim();
+
+                botao.textContent = 'Copiado!';
+
+                setTimeout(() => {
+                    botao.textContent = textoOriginal;
+                }, 2000);
+
+            } catch (erro) {
+
+                console.error('Erro ao copiar código:', erro);
+
+            }
+
+        });
+
     });
 }
