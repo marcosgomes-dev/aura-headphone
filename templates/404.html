@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Página não encontrada - Aura Audio{% endblock %}
+
+{% block content %}
+
+<main class="flex-grow-1">
+
+    <section class="container my-5 py-5 text-center">
+
+        <p class="display-1 fw-bold text-secondary mb-0">404</p>
+
+        <h1 class="h2 fw-bold mb-3">Página não encontrada</h1>
+
+        <p class="lead text-muted mx-auto mb-4" style="max-width: 32rem;">
+            O endereço que você tentou acessar não existe ou foi removido.
+            Confira se digitou corretamente ou volte para a página inicial.
+        </p>
+
+        <a class="btn btn-dark btn-lg" href="{{ url_for('index') }}">
+            Voltar para a Home
+        </a>
+
+    </section>
+
+</main>
+
+{% endblock %}
