@@ -90,7 +90,13 @@
                                     {{ pedido.status }}
                                 </span>
 
-{% endif %}
+                            {% else %}
+
+                                <span class="badge bg-secondary fs-6">
+                                    {{ pedido.status }}
+                                </span>
+
+                            {% endif %}
 
                         </div>
 
@@ -181,25 +187,7 @@
                                         <th scope="row">Cor</th>
 
                                         <td class="text-end">
-
-                                            {% if pedido.cor == 'preto' %}
-
-                                                Preto Absoluto
-
-                                            {% elif pedido.cor == 'prata' %}
-
-                                                Prata Lunar
-
-                                            {% elif pedido.cor == 'madeira' %}
-
-                                                Madeira de Nogueira
-
-                                            {% else %}
-
-                                                {{ pedido.cor }}
-
-                                            {% endif %}
-
+                                            {{ pedido.cor | nome_cor }}
                                         </td>
 
                                     </tr>
@@ -243,22 +231,22 @@
                         </div>
                         {% if pedido.status == 'Recebido' %}
 
-                        <form method="POST"
-                                action="{{ url_for('cancelar_pedido', codigo=pedido.codigo) }}"
-                                class="mb-4">
+                            <form method="POST"
+                                  action="{{ url_for('cancelar_pedido', codigo=pedido.codigo) }}"
+                                  class="mb-4">
 
-                            {{ cancelar_form.hidden_tag() }}
+                                {{ cancelar_form.hidden_tag() }}
 
-                            <button type="submit"
-                                    class="btn btn-outline-danger w-100">
+                                <button type="submit"
+                                        class="btn btn-outline-danger w-100">
 
-                                Cancelar Pedido
+                                    Cancelar Pedido
 
-                            </button>
+                                </button>
 
-                        </form>
+                            </form>
 
-                    {% endif %}
+                        {% endif %}
 
                         <div class="alert alert-light border small mb-0">
 

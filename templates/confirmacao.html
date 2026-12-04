@@ -114,25 +114,7 @@
                                     <th scope="row">Cor</th>
 
                                     <td class="text-end">
-
-                                        {% if pedido.cor == 'preto' %}
-
-                                            Preto Absoluto
-
-                                        {% elif pedido.cor == 'prata' %}
-
-                                            Prata Lunar
-
-                                        {% elif pedido.cor == 'madeira' %}
-
-                                            Madeira de Nogueira
-
-                                        {% else %}
-
-                                            {{ pedido.cor }}
-
-                                        {% endif %}
-
+                                        {{ pedido.cor | nome_cor }}
                                     </td>
 
                                 </tr>
@@ -161,9 +143,25 @@
 
                                     <td class="text-end">
 
-                                        <span class="badge bg-success">
-                                            {{ pedido.status }}
-                                        </span>
+                                        {% if pedido.status == 'Recebido' %}
+
+                                            <span class="badge bg-success">
+                                                {{ pedido.status }}
+                                            </span>
+
+                                        {% elif pedido.status == 'Cancelado' %}
+
+                                            <span class="badge bg-danger">
+                                                {{ pedido.status }}
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge bg-secondary">
+                                                {{ pedido.status }}
+                                            </span>
+
+                                        {% endif %}
 
                                     </td>
 

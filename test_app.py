@@ -583,6 +583,53 @@ class TestAuraAudio(unittest.TestCase):
         self.assertEqual(resposta.status_code, 404)
 
         self.assertEqual(Pedido.query.count(), 0)
-        
+
+    # TESTES DO FILTRO DE CORES E BADGE DE STATUS
+
+    def test_33_filtro_nome_cor(self):
+
+        filtro = self.app.jinja_env.filters['nome_cor']
+
+        self.assertEqual(filtro('preto'), 'Preto Absoluto')
+        self.assertEqual(filtro('prata'), 'Prata Lunar')
+        self.assertEqual(filtro('madeira'), 'Madeira de Nogueira')
+        self.assertEqual(filtro('azul'), 'Azul')
+        self.assertEqual(filtro(''), '')
+
+        # Verifica renderização nas páginas de produto e comparação
+        resposta_pro = self.client.get('/aura-pro')
+        html_pro = resposta_pro.get_data(as_text=True)
+        self.assertIn('Preto Absoluto', html_pro)
+        self.assertIn('Prata Lunar', html_pro)
+
+        resposta_studio = self.client.get('/aura-studio')
+        self.assertIn('Madeira de Nogueira', resposta_studio.get_data(as_text=True))
+
+        resposta_comparar = self.client.get('/comparar')
+        html_comparar = resposta_comparar.get_data(as_text=True)
+        self.assertIn('Preto Absoluto', html_comparar)
+        self.assertIn('Prata Lunar', html_comparar)
+        self.assertIn('Madeira de Nogueira', html_comparar)
+
+    def test_34_badge_status_confirmacao_cancelado(self):
+
+        self.client.post(
+            '/comprar',
+            data=self.dados_compra()
+        )
+
+        pedido = Pedido.query.first()
+
+        self.client.post(f'/pedido/{pedido.codigo}/cancelar')
+
+        resposta = self.client.get(f'/confirmacao/{pedido.codigo}')
+        html = resposta.get_data(as_text=True)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn('Preto Absoluto', html)
+        self.assertIn('badge bg-danger', html)
+        self.assertNotIn('badge bg-success', html)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

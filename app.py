@@ -92,6 +92,23 @@ def formatar_moeda(valor):
     return f'R$ {valor_formatado}'
 
 
+# ---------- Formatação de nomes de cores ----------
+
+@app.template_filter('nome_cor')
+def formatar_nome_cor(cor):
+
+    nomes = {
+        'preto': 'Preto Absoluto',
+        'prata': 'Prata Lunar',
+        'madeira': 'Madeira de Nogueira'
+    }
+
+    if not cor:
+        return ''
+
+    return nomes.get(cor, cor.capitalize())
+
+
 # ---------- Página inicial ----------
 
 @app.route('/')
@@ -541,6 +558,8 @@ def consultar_pedido():
 @app.route('/pedido/<codigo>/cancelar', methods=['POST'])
 def cancelar_pedido(codigo):
 
+    app.logger.debug('Rota /pedido/<codigo>/cancelar acessada.')
+
     form = CancelarPedidoForm()
 
     if form.validate_on_submit():
@@ -550,6 +569,12 @@ def cancelar_pedido(codigo):
         ).first_or_404()
 
         if pedido.status != 'Recebido':
+
+            app.logger.warning(
+                'Tentativa de cancelamento de pedido já processado. ID: %s | Status: %s',
+                pedido.id,
+                pedido.status
+            )
 
             flash(
                 'Este pedido não pode mais ser cancelado.',
@@ -591,6 +616,10 @@ def cancelar_pedido(codigo):
             )
 
     else:
+
+        app.logger.warning(
+            'Solicitação de cancelamento inválida.'
+        )
 
         flash(
             'Não foi possível validar a solicitação de cancelamento.',
