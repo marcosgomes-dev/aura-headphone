@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Comparar modelos - Aura Audio{% endblock %}
+
+{% block content %}
+
+{# Liga o slug de cada produto à rota da sua página de detalhes #}
+{% set paginas_produto = {
+    'pro': 'aura_pro',
+    'sport': 'aura_sport',
+    'studio': 'aura_studio'
+} %}
+
+<main class="flex-grow-1">
+
+    <section class="container my-5">
+
+        <h1 class="display-6 fw-bold mb-2">Compare os modelos</h1>
+
+        <p class="lead text-muted mb-4">
+            Veja lado a lado o que cada fone Aura oferece e escolha o ideal para você.
+        </p>
+
+        {% if produtos %}
+
+            <div class="table-responsive shadow-sm rounded">
+
+                <table class="table table-bordered align-middle text-center bg-white mb-0">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th scope="col" class="text-start">Modelo</th>
+
+                            {% for produto in produtos %}
+                                <th scope="col">{{ produto.nome }}</th>
+                            {% endfor %}
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <!-- Imagem -->
+
+                        <tr>
+
+                            <th scope="row" class="text-start">Foto</th>
+
+                            {% for produto in produtos %}
+
+                                <td style="min-width: 12rem;">
+
+                                    <img src="{{ url_for('static', filename=produto.imagem) }}"
+                                         class="img-fluid rounded"
+                                         style="max-height: 160px; object-fit: cover;"
+                                         alt="{{ produto.nome }}">
+
+                                </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Descrição -->
+
+                        <tr>
+
+                            <th scope="row" class="text-start">Descrição</th>
+
+                            {% for produto in produtos %}
+                                <td class="text-muted small">{{ produto.descricao }}</td>
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Preço -->
+
+                        <tr>
+
+                            <th scope="row" class="text-start">Preço</th>
+
+                            {% for produto in produtos %}
+                                <td class="fw-bold fs-5">{{ produto.preco | moeda }}</td>
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Cores -->
+
+                        <tr>
+
+                            <th scope="row" class="text-start">Cores disponíveis</th>
+
+                            {% for produto in produtos %}
+
+                                <td>
+
+                                    {% for cor in produto.listar_cores() %}
+
+                                        {% if cor == 'preto' %}
+                                            Preto Absoluto
+                                        {% elif cor == 'prata' %}
+                                            Prata Lunar
+                                        {% elif cor == 'madeira' %}
+                                            Madeira de Nogueira
+                                        {% else %}
+                                            {{ cor | capitalize }}
+                                        {% endif %}
+
+                                        {% if not loop.last %}<br>{% endif %}
+
+                                    {% endfor %}
+
+                                </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Disponibilidade -->
+
+                        <tr>
+
+                            <th scope="row" class="text-start">Disponibilidade</th>
+
+                            {% for produto in produtos %}
+
+                                <td>
+
+                                    {% if produto.estoque > 0 %}
+
+                                        <span class="text-success fw-semibold">Em estoque</span>
+
+                                        <br>
+
+                                        <span class="text-muted small">
+
+                                            {{ produto.estoque }}
+
+                                            {% if produto.estoque == 1 %}
+                                                unidade disponível
+                                            {% else %}
+                                                unidades disponíveis
+                                            {% endif %}
+
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="text-danger fw-semibold">Sem estoque</span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Ações -->
+
+                        <tr>
+
+                            <th scope="row" class="text-start">Ações</th>
+
+                            {% for produto in produtos %}
+
+                                <td>
+
+                                    <div class="d-grid gap-2">
+
+                                        {% if produto.slug in paginas_produto %}
+
+                                            <a href="{{ url_for(paginas_produto[produto.slug]) }}"
+                                               class="btn btn-outline-primary">
+                                                Ver detalhes
+                                            </a>
+
+                                        {% endif %}
+
+                                        {% if produto.estoque > 0 %}
+
+                                            <a href="{{ url_for('comprar', modelo=produto.slug) }}"
+                                               class="btn btn-success">
+                                                Comprar
+                                            </a>
+
+                                        {% else %}
+
+                                            <button type="button"
+                                                    class="btn btn-secondary"
+                                                    disabled>
+                                                Indisponível
+                                            </button>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-info">
+                Nenhum modelo cadastrado no momento.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}
