@@ -189,6 +189,24 @@ def aura_studio():
     )
 
 
+# ---------- Comparação de modelos ----------
+
+@app.route('/comparar')
+def comparar():
+
+    produtos = Produto.query.order_by(Produto.id).all()
+
+    app.logger.debug(
+        'Página de comparação acessada. Produtos carregados: %s',
+        len(produtos)
+    )
+
+    return render_template(
+        'comparar.html',
+        produtos=produtos
+    )
+
+
 # ---------- Realização de pedidos ----------
 
 @app.route('/comprar', methods=['GET', 'POST'])
