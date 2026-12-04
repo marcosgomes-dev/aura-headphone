@@ -106,6 +106,14 @@
 
                             </code>
 
+                            <button type="button"
+                                    class="btn btn-outline-dark btn-sm mt-2 btn-copiar-codigo"
+                                    data-codigo="{{ pedido.codigo }}">
+
+                                Copiar código
+
+                            </button>
+
                         </div>
 
                         <!-- Informações do produto -->
@@ -297,5 +305,10 @@
     </div>
 
 </main>
+ 
+{% endblock %}
 
+{% block scripts %}
+    {{ super() }}
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 {% endblock %}
