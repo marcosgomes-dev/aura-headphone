@@ -3,7 +3,7 @@
 Aplicação web dinâmica em **Flask** de uma loja fictícia de fones de ouvido (*Aura Audio*), evoluída a partir do site estático do Trabalho 1 com persistência em banco de dados SQLite, formulários validados com proteção CSRF, controle transacional de estoque, logging para depuração e testes automatizados.
 
 > **Links da entrega**
-> - **Aplicação no ar (PythonAnywhere):** *(em implantação — link será adicionado após a publicação)*
+> - **Aplicação no ar (PythonAnywhere):** <https://auraaudio.pythonanywhere.com>
 > - **Repositório no GitHub:** <https://github.com/marcosgomes-dev/aura-headphone>
 
 ---
