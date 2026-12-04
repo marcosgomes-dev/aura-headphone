@@ -495,7 +495,94 @@ class TestAuraAudio(unittest.TestCase):
 
         self.assertIn('Página não encontrada', html)
         self.assertIn('Voltar para a Home', html)
+    # TESTES DE CANCELAMENTO DE PEDIDO
 
+    def test_30_cancelamento_valido(self):
 
+        # Realiza uma compra
+        self.client.post(
+            '/comprar',
+            data=self.dados_compra()
+        )
+
+        pedido = Pedido.query.first()
+
+        produto = Produto.query.filter_by(slug='pro').first()
+
+        # Confirma o estoque após a compra
+        self.assertEqual(produto.estoque, 29)
+
+        # Cancela o pedido
+        resposta = self.client.post(
+            f'/pedido/{pedido.codigo}/cancelar',
+            follow_redirects=True
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        # Atualiza os dados do pedido e do produto
+        db.session.refresh(pedido)
+        db.session.refresh(produto)
+
+        # Verifica o novo status
+        self.assertEqual(pedido.status, 'Cancelado')
+
+        # Verifica a devolução ao estoque
+        self.assertEqual(produto.estoque, 30)
+
+    def test_31_cancelamento_repetido(self):
+
+        # Realiza uma compra
+        self.client.post(
+            '/comprar',
+            data=self.dados_compra()
+        )
+
+        pedido = Pedido.query.first()
+
+        produto = Produto.query.filter_by(slug='pro').first()
+
+        # Primeiro cancelamento
+        self.client.post(
+            f'/pedido/{pedido.codigo}/cancelar'
+        )
+
+        db.session.refresh(pedido)
+        db.session.refresh(produto)
+
+        estoque_apos_cancelamento = produto.estoque
+
+        # Segundo cancelamento
+        resposta = self.client.post(
+            f'/pedido/{pedido.codigo}/cancelar',
+            follow_redirects=True
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+
+        db.session.refresh(pedido)
+        db.session.refresh(produto)
+
+        # O pedido continua cancelado
+        self.assertEqual(pedido.status, 'Cancelado')
+
+        # O estoque não pode aumentar novamente
+        self.assertEqual(
+            produto.estoque,
+            estoque_apos_cancelamento
+        )
+
+    def test_32_cancelamento_pedido_inexistente(self):
+
+        codigo_inexistente = str(uuid4())
+
+        resposta = self.client.post(
+            f'/pedido/{codigo_inexistente}/cancelar'
+        )
+
+        self.assertEqual(resposta.status_code, 404)
+
+        self.assertEqual(Pedido.query.count(), 0)
+        
 if __name__ == '__main__':
     unittest.main(verbosity=2)
