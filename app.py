@@ -512,6 +512,34 @@ def consultar_pedido():
     )
 
 
+# ---------- Páginas de erro personalizadas ----------
+
+@app.errorhandler(404)
+def pagina_nao_encontrada(erro):
+
+    app.logger.warning(
+        'Página não encontrada (404): %r',
+        request.path
+    )
+
+    return render_template('404.html'), 404
+
+
+@app.errorhandler(500)
+def erro_interno(erro):
+
+    # Desfaz qualquer transação pela metade para não travar o banco
+    db.session.rollback()
+
+    app.logger.error(
+        'Erro interno (500) em %r',
+        request.path,
+        exc_info=True
+    )
+
+    return render_template('500.html'), 500
+
+
 # ---------- Execução da aplicação ----------
 
 if __name__ == '__main__':
