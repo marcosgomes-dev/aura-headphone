@@ -26,16 +26,25 @@ from forms import (
 
 # ---------- Configuração da aplicação ----------
 
-load_dotenv()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 app = Flask(__name__)
 
-app.config['SECRET_KEY'] = os.environ['SECRET_KEY']
+secret_key = os.getenv('SECRET_KEY')
 
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv(
-    'DATABASE_URL',
-    'sqlite:///aura.db'
-)
+if not secret_key or not secret_key.strip():
+    raise RuntimeError(
+        'A variável de ambiente SECRET_KEY não foi configurada. '
+        'Defina SECRET_KEY no arquivo .env antes de iniciar a aplicação.'
+    )
+
+app.config['SECRET_KEY'] = secret_key
+
+diretorio_instancia = os.path.join(BASE_DIR, 'instance')
+caminho_banco_padrao = os.path.join(diretorio_instancia, 'aura.db')
+uri_banco_padrao = f"sqlite:///{caminho_banco_padrao.replace(os.sep, '/')}"
 
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -45,6 +54,11 @@ if os.getenv('AURA_TESTING') == '1':
         TESTING=True,
         SQLALCHEMY_DATABASE_URI='sqlite:///:memory:',
         WTF_CSRF_ENABLED=False
+    )
+else:
+    os.makedirs(diretorio_instancia, exist_ok=True)
+    app.config['SQLALCHEMY_DATABASE_URI'] = (
+        os.getenv('DATABASE_URL') or uri_banco_padrao
     )
 
 db.init_app(app)
@@ -90,6 +104,23 @@ def formatar_moeda(valor):
     )
 
     return f'R$ {valor_formatado}'
+
+
+# ---------- Formatação de nomes de cores ----------
+
+@app.template_filter('nome_cor')
+def formatar_nome_cor(cor):
+
+    nomes = {
+        'preto': 'Preto Absoluto',
+        'prata': 'Prata Lunar',
+        'madeira': 'Madeira de Nogueira'
+    }
+
+    if not cor:
+        return ''
+
+    return nomes.get(cor, cor.capitalize())
 
 
 # ---------- Página inicial ----------
@@ -541,6 +572,8 @@ def consultar_pedido():
 @app.route('/pedido/<codigo>/cancelar', methods=['POST'])
 def cancelar_pedido(codigo):
 
+    app.logger.debug('Rota /pedido/<codigo>/cancelar acessada.')
+
     form = CancelarPedidoForm()
 
     if form.validate_on_submit():
@@ -550,6 +583,12 @@ def cancelar_pedido(codigo):
         ).first_or_404()
 
         if pedido.status != 'Recebido':
+
+            app.logger.warning(
+                'Tentativa de cancelamento de pedido já processado. ID: %s | Status: %s',
+                pedido.id,
+                pedido.status
+            )
 
             flash(
                 'Este pedido não pode mais ser cancelado.',
@@ -591,6 +630,10 @@ def cancelar_pedido(codigo):
             )
 
     else:
+
+        app.logger.warning(
+            'Solicitação de cancelamento inválida.'
+        )
 
         flash(
             'Não foi possível validar a solicitação de cancelamento.',

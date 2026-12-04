@@ -100,17 +100,7 @@
 
                                     {% for cor in produto.listar_cores() %}
 
-                                        {% if cor == 'preto' %}
-                                            Preto Absoluto
-                                        {% elif cor == 'prata' %}
-                                            Prata Lunar
-                                        {% elif cor == 'madeira' %}
-                                            Madeira de Nogueira
-                                        {% else %}
-                                            {{ cor | capitalize }}
-                                        {% endif %}
-
-                                        {% if not loop.last %}<br>{% endif %}
+                                        {{ cor | nome_cor }}{% if not loop.last %}<br>{% endif %}
 
                                     {% endfor %}
 

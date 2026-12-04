@@ -186,6 +186,8 @@ function configurarCopiarCodigo() {
     const botoes = document.querySelectorAll('.btn-copiar-codigo');
 
     botoes.forEach((botao) => {
+        const textoOriginal = botao.textContent.trim();
+        let temporizador = null;
 
         botao.addEventListener('click', async () => {
 
@@ -195,12 +197,15 @@ function configurarCopiarCodigo() {
 
                 await navigator.clipboard.writeText(codigo);
 
-                const textoOriginal = botao.textContent.trim();
-
                 botao.textContent = 'Copiado!';
 
-                setTimeout(() => {
+                if (temporizador) {
+                    clearTimeout(temporizador);
+                }
+
+                temporizador = setTimeout(() => {
                     botao.textContent = textoOriginal;
+                    temporizador = null;
                 }, 2000);
 
             } catch (erro) {
